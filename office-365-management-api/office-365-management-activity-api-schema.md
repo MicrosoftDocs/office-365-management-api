@@ -4,7 +4,9 @@ title: Office 365 Management Activity API schema
 description: The Office 365 Management Activity API schema is provided as a data service in two layers - Common schema and service-specific schema.
 ms.ContentId: 1c2bf08c-4f3b-26c0-e1b2-90b190f641f5
 ms.topic: reference
-ms.date: 10/01/2026
+ms.date: 11/24/2026
+ai-usage: ai-assisted
+ms.custom: msecd-doc-authoring-1028
 ms.localizationpriority: high
 ---
 
@@ -44,6 +46,7 @@ This article provides details on the Common schema as well as service-specific s
 |[Data Center Security Base schema](#data-center-security-base-schema)|Extends the Common schema with the properties specific to all data center security audit data.|
 |[Data Center Security Cmdlet schema](#data-center-security-cmdlet-schema)|Extends the Data Center Security Base schema with the properties specific to all data center security cmdlet audit data.|
 |[Microsoft Teams schema](#microsoft-teams-schema)|Extends the Common schema with the properties specific to all Microsoft Teams events.|
+|[Microsoft Defender XDR automation schema](#microsoft-defender-xdr-automation-schema)|Extends the Common schema with properties for changes to automation rules and generated playbooks in Microsoft Defender XDR.|
 |[Microsoft Defender case management schema](#microsoft-defender-case-management-schema)|Extends the Common schema with properties specific to case management events in the Microsoft Defender portal.|
 |[Microsoft Defender for Office 365 and Threat Investigation and Response schema](#microsoft-defender-for-office-365-and-threat-investigation-and-response-schema)|Extends the Common schema with the properties specific to Defender for Office 365 and threat investigation and response data.|
 |[Submission schema](#submission-schema)|Extends the Common schema with the properties specific to user and admin submissions in Microsoft Defender for Office 365.|
@@ -393,6 +396,8 @@ This article provides details on the Common schema as well as service-specific s
 |480|PeopleSkillsAdmin|People Skills (Viva) events for tenant administrator and application (service-to-service) operations.|
 |481|PeopleSkillsUser|People Skills (Viva) events for user and system operations on user skills.|
 |489|AIGuardrail|Events generated when an AI guardrail evaluates content and applies a guardrail decision.|
+|496|DefenderAutomationRule|Events recorded when an automation rule is created, edited, enabled, disabled, or removed.|
+|497|DefenderGeneratedPlaybook|Events recorded when a generated playbook is created, edited, enabled, disabled, or removed.|
 
 ### Enum: User Type - Type: Edm.Int32
 
@@ -1465,6 +1470,32 @@ The UserId and UserKey of these events are always SecurityComplianceAlerts. Ther
 |---|---|---|---|
 |SubmissionId|Edm.String|Yes|A unique identifier of the user concern report submission.|
 |ReportMetadata|Edm.String|Yes|A JSON-encoded string containing metadata about the report, including the report reason and details about the reported entity (message, call, or user).|
+
+## Microsoft Defender XDR automation schema
+
+Microsoft Defender XDR automation configuration-change events extend the [Common schema](#common-schema). The `Workload` value is `MicrosoftDefender`. The `RecordType` value is `DefenderAutomationRule` (496) for automation rules or `DefenderGeneratedPlaybook` (497) for generated playbooks.
+
+The `Operation` property identifies the configuration change:
+
+|Record type|Operations|
+|---|---|
+|DefenderAutomationRule (496)|`AutomationRuleCreated`, `AutomationRuleEdited`, `AutomationRuleEnabled`, `AutomationRuleDisabled`, `AutomationRuleRemoved`|
+|DefenderGeneratedPlaybook (497)|`GeneratedPlaybookCreated`, `GeneratedPlaybookEdited`, `GeneratedPlaybookEnabled`, `GeneratedPlaybookDisabled`, `GeneratedPlaybookRemoved`|
+
+These configuration-change events don't indicate whether an automation rule ran or a generated playbook completed. Both record types use the following properties, but not every event populates every property.
+
+For more information about automation rules and generated playbooks, see [Automation with ISOC in Microsoft Defender](/defender-xdr/siem-defender-automation).
+
+|Parameter|Type|Mandatory?|Description|
+|---|---|---|---|
+|ObjectName|Edm.String|No|The display name of the automation rule or the name of the generated playbook.|
+|ObjectType|Edm.String|No|`AutomationRule` for an automation rule or `GeneratedPlaybook` for a generated playbook.|
+|EnabledState|Edm.String|No|`Enabled` or `Disabled`, when populated. Generated playbook events include this state; automation rule events can omit it. Use `Operation` to identify enable and disable changes.|
+|PreviousState|Edm.String|No|Defined in the schema but not currently populated by automation rule or generated playbook configuration-change events.|
+|CurrentState|Edm.String|No|Defined in the schema but not currently populated by automation rule or generated playbook configuration-change events.|
+|ModifiedProperties|Collection(Edm.String)|No|Defined in the schema but not currently populated. Edit events don't list which properties changed.|
+
+For more information, see [Search the audit log for events in Microsoft Defender XDR](/defender-xdr/microsoft-xdr-auditing).
 
 ## Microsoft Defender case management schema
 
