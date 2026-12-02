@@ -3553,13 +3553,12 @@ AI guardrail events use this schema and the [Common schema](#common-schema). The
 
 ## People Skills schema
 
-Extends the Common schema with the properties specific to People Skills (Viva) audit data. These properties apply to both the `PeopleSkillsAdmin` (476) and `PeopleSkillsUser` (477) record types. For more information about this feature, see [People Skills documentation](/microsoft-365/copilot/people-skills-overview).
+Extends the Common schema with the properties specific to People Skills (Viva) audit data. These properties apply to both the `PeopleSkillsAdmin` (480) and `PeopleSkillsUser` (481) record types. For more information about this feature, see [People Skills documentation](/microsoft-365/copilot/people-skills-overview).
 
 | Parameters | Type | Mandatory? | Description |
 | --- | --- | --- | --- |
 | APIEndpoint | Edm.String | Yes | The originating API route or processor name for the operation. |
 | RequestId | Edm.String | Yes | The per-request correlation id, present on every record. |
-| SkillId | Edm.String | No | The identifier of the affected skill. Emitted for skill-scoped operations. |
 | OperationCount | Edm.Int32 | No | The count of affected items for the operation. |
 | SourceApp | Edm.String | No | The originating client app or source of the operation. |
 | ResponseTimeMs | Edm.Double | No | The server-side response time, in milliseconds. |
