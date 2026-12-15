@@ -40,7 +40,8 @@ This article provides details on the Common schema as well as service-specific s
 |[DLP schema](#dlp-schema)|Extends the Common schema with the properties specific to Data Loss Prevention events.|
 |[Security and Compliance Center schema](#security-and-compliance-center-schema)|Extends the Common schema with the properties specific to all Security & Compliance Center events.|
 |[Security and Compliance Alerts schema](#security-and-compliance-alerts-schema)|Extends the Common schema with the properties specific to all Office 365 security and compliance alerts.|
-|[Viva Engage schema](#viva-engage-schema)|Extends the Common schema with the properties specific to all Viva Engage events.|
+|[Viva Engage schema](#viva-engage-schema)|Extends the Common schema with the properties specific to Viva Engage events.|
+|[Viva Engage Community Agent schema](#viva-engage-community-agent-schema)|Extends the Common schema with properties for network-wide Community Agent setting changes in Viva Engage.|
 |[Data Center Security Base schema](#data-center-security-base-schema)|Extends the Common schema with the properties specific to all data center security audit data.|
 |[Data Center Security Cmdlet schema](#data-center-security-cmdlet-schema)|Extends the Data Center Security Base schema with the properties specific to all data center security cmdlet audit data.|
 |[Microsoft Teams schema](#microsoft-teams-schema)|Extends the Common schema with the properties specific to all Microsoft Teams events.|
@@ -393,6 +394,7 @@ This article provides details on the Common schema as well as service-specific s
 |480|PeopleSkillsAdmin|People Skills (Viva) events for tenant administrator and application (service-to-service) operations.|
 |481|PeopleSkillsUser|People Skills (Viva) events for user and system operations on user skills.|
 |489|AIGuardrail|Events generated when an AI guardrail evaluates content and applies a guardrail decision.|
+|523|VivaEngageCommunityAgent|Events for network-wide Community Agent setting changes in Viva Engage.|
 
 ### Enum: User Type - Type: Edm.Int32
 
@@ -1320,7 +1322,7 @@ The UserId and UserKey of these events are always SecurityComplianceAlerts. Ther
 
 ## Viva Engage schema
 
-[Viva Engage events](/purview/audit-log-activities#viva-engage-activities) returned in [audit log searches](/purview/audit-search) use this schema.
+[Viva Engage events](/purview/audit-log-activities#viva-engage-activities) returned in [audit log searches](/purview/audit-search) use this schema. Network-wide Community Agent setting changes use the [Viva Engage Community Agent schema](#viva-engage-community-agent-schema) instead.
 
 |Parameters|Type|Mandatory|Description|
 |---|---|---|---|
@@ -1340,6 +1342,50 @@ The UserId and UserKey of these events are always SecurityComplianceAlerts. Ther
 |TargetYammerUserId|Edm.Int64|No|ID of target user in the operation.|
 |ThreadId|Edm.Int64|No|ID of the Message thread in the operation.|
 |VersionId|Edm.Int64|No|Version ID of the file in the operation.|
+
+## Viva Engage Community Agent schema
+
+This schema records changes to the network-wide admin settings for Community Agent in Viva Engage. It doesn't describe adding or removing Community Agent in an individual community.
+
+**EntityType Name**: VivaEngageCommunityAgentAuditRecord
+
+These records extend the [Common schema](#common-schema). Common properties include `CreationTime`, `Id`, `Operation`, `OrganizationId`, `RecordType`, `UserId`, `UserKey`, `UserType`, and `Workload`. `RecordType` is `523` (`VivaEngageCommunityAgent`), and `Workload` is `Yammer`. The following table describes the additional, service-specific properties. All three are nullable in the schema; they aren't additional common properties.
+
+|Parameter|Type|Mandatory?|Description|
+|---|---|---|---|
+|YammerNetworkId|Edm.Int64|No|The ID of the Viva Engage network whose setting changed.|
+|ActorYammerUserId|Edm.Int64|No|The Viva Engage user ID of the admin who changed the setting.|
+|CommunityAgentEnabledStatus|Edm.String|No|The value of the setting after the change, expressed as the string `"true"` or `"false"`, not a JSON Boolean. Interpret this value according to the operation, as described in the following table.|
+
+|Operation|`"true"`|`"false"`|
+|---|---|---|
+|CommunityAgentAllCommunitiesEnabled|The setting that enables Community Agent for all communities is enabled.|The setting that enables Community Agent for all communities is disabled.|
+|CommunityAgentSelectedCommunitiesEnabled|The setting that restricts Community Agent to selected communities is enabled.|The restriction to selected communities is removed. This value doesn't by itself indicate that Community Agent is enabled for all communities.|
+
+The operation names remain the same when the corresponding setting is disabled. These records describe the setting that changed, not the effective Community Agent configuration of each community. See [Viva Engage activities](/purview/audit-log-activities#viva-engage-activities) for the activity descriptions.
+
+### Example
+
+The following illustrative record shows the restriction to selected communities being removed. All identifiers and values are fictitious.
+
+```json
+{
+  "CreationTime": "2026-01-15T12:00:00",
+  "Id": "11111111-1111-4111-8111-111111111111",
+  "Operation": "CommunityAgentSelectedCommunitiesEnabled",
+  "OrganizationId": "22222222-2222-4222-8222-222222222222",
+  "RecordType": 523,
+  "UserId": "admin@contoso.com",
+  "UserKey": "admin@contoso.com",
+  "UserType": 2,
+  "Version": 1,
+  "Workload": "Yammer",
+  "ClientIP": "192.0.2.1",
+  "YammerNetworkId": 123456789,
+  "ActorYammerUserId": 987654321,
+  "CommunityAgentEnabledStatus": "false"
+}
+```
 
 ## Data Center Security Base schema
 
