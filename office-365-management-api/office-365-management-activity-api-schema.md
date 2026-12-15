@@ -4,7 +4,7 @@ title: Office 365 Management Activity API schema
 description: The Office 365 Management Activity API schema is provided as a data service in two layers - Common schema and service-specific schema.
 ms.ContentId: 1c2bf08c-4f3b-26c0-e1b2-90b190f641f5
 ms.topic: reference
-ms.date: 12/14/2026
+ms.date: 12/15/2026
 ms.localizationpriority: high
 ---
 
@@ -3570,6 +3570,8 @@ Extends the Common schema with the properties specific to People Skills (Viva) a
 
 Universal Print audit events use the [Common schema](#common-schema) and the applicable Universal Print service-specific schema described in this section.
 
+For the supported operations, see [Universal Print management activities](https://learn.microsoft.com/purview/audit-log-activities#universal-print-management-activities) and [Universal Print print job activities](https://learn.microsoft.com/purview/audit-log-activities#universal-print-print-job-activities).
+
 ### Universal Print base schema
 
 The Universal Print base schema contains properties shared by Universal Print print job and management audit records.
@@ -3617,9 +3619,19 @@ Universal Print management events use this schema and the [Common schema](#commo
 |Manufacturer|Edm.String|No|The manufacturer of the printer associated with the management operation.|
 |Model|Edm.String|No|The model of the printer associated with the management operation.|
 |ReportName|Edm.String|No|The name of the report downloaded or otherwise associated with the management operation.|
-|SettingsDelta|Collection(Common.ModifiedProperty)|No|The settings changed by the management operation. Each item identifies the setting name and includes its previous and new values.|
+|SettingsDelta|Collection(Common.ModifiedProperty)|No|The settings changed by the management operation. Each item contains the `Name`, `OldValue`, and `NewValue` properties described below.|
 |DeviceType|Edm.String|No|The device type associated with the management operation.|
 |ShareGroupId|Edm.String|No|The identifier of the Microsoft Entra group added to or removed from a printer share.|
 |ShareUserId|Edm.String|No|The identifier of the user added to or removed from a printer share.|
 |MemberId|Edm.String|No|The identifier of the printer membership target for a pull-print printer operation.|
 |MemberName|Edm.String|No|The name of the printer membership target for a pull-print printer operation.|
+
+#### SettingsDelta properties
+
+Each item in `SettingsDelta` is a `Common.ModifiedProperty` object with the following properties.
+
+|Parameters|Type|Mandatory?|Description|
+|---|---|---|---|
+|Name|Edm.String|Yes|The name of the changed setting.|
+|OldValue|Edm.String|No|The value of the setting before the operation.|
+|NewValue|Edm.String|No|The value of the setting after the operation.|
