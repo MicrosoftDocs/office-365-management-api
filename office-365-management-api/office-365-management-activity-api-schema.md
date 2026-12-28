@@ -3572,7 +3572,7 @@ Extends the Common schema with the properties specific to People Skills (Viva) a
 
 Universal Print audit events use the [Common schema](#common-schema) and the applicable Universal Print service-specific schema described in this section.
 
-For the supported operations, see [Universal Print management activities](https://learn.microsoft.com/purview/audit-log-activities#universal-print-management-activities) and [Universal Print print job activities](https://learn.microsoft.com/purview/audit-log-activities#universal-print-print-job-activities).
+For the supported operations, see [Universal Print management activities](/purview/audit-log-activities#universal-print-management-activities) and [Universal Print print job activities](/purview/audit-log-activities#universal-print-print-job-activities).
 
 ### Universal Print base schema
 
