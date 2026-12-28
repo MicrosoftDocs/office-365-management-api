@@ -3559,7 +3559,6 @@ Extends the Common schema with the properties specific to People Skills (Viva) a
 | --- | --- | --- | --- |
 | APIEndpoint | Edm.String | Yes | The originating API route or processor name for the operation. |
 | RequestId | Edm.String | Yes | The per-request correlation id, present on every record. |
-| SkillId | Edm.String | No | The identifier of the affected skill. Emitted for skill-scoped operations. |
 | OperationCount | Edm.Int32 | No | The count of affected items for the operation. |
 | SourceApp | Edm.String | No | The originating client app or source of the operation. |
 | ResponseTimeMs | Edm.Double | No | The server-side response time, in milliseconds. |
